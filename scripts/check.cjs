@@ -8,6 +8,20 @@ const vm = require("node:vm");
 const RUNTIME_FILES = Object.freeze([
   "manifest.json", "background.js", "consent-rules.js", "content.js", "popup.html", "popup.js"
 ]);
+// Binary runtime assets: the toolbar, extension-page and store icons.
+const ICON_SIZES = Object.freeze([16, 32, 48, 128]);
+const RUNTIME_ASSETS = Object.freeze(ICON_SIZES.map((size) => `icons/icon-${size}.png`));
+
+function pngSize(root, filename) {
+  assert.ok(RUNTIME_ASSETS.includes(filename), `Unexpected runtime asset: ${filename}`);
+  const absolutePath = path.resolve(root, filename);
+  assert.ok(fs.lstatSync(absolutePath).isFile(), `Runtime asset must be a regular file: ${filename}`);
+  const bytes = fs.readFileSync(absolutePath);
+  assert.ok(bytes.length > 24 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+    `${filename} must be a PNG`);
+  assert.equal(bytes.toString("latin1", 12, 16), "IHDR", `${filename} must start with an IHDR chunk`);
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
 
 function readLocalFile(root, filename) {
   assert.ok(RUNTIME_FILES.includes(filename), `Unexpected runtime path: ${filename}`);
@@ -29,6 +43,14 @@ function checkRepository(root = path.resolve(__dirname, "..")) {
   assert.deepEqual(manifest.host_permissions, ["http://*/*", "https://*/*"], "Keep host access scoped to HTTP(S)");
   assert.equal(manifest.background?.service_worker, "background.js");
   assert.equal(manifest.action?.default_popup, "popup.html");
+  for (const size of ICON_SIZES) {
+    const filename = `icons/icon-${size}.png`;
+    assert.equal(manifest.icons?.[size], filename, `Manifest must declare the ${size}px icon`);
+    assert.deepEqual(pngSize(root, filename), { width: size, height: size }, `${filename} must be ${size}x${size}`);
+  }
+  for (const [size, filename] of Object.entries(manifest.action?.default_icon || {})) {
+    assert.equal(filename, `icons/icon-${size}.png`, `Toolbar icon ${size} must use a bundled icon`);
+  }
   assert.equal(manifest.content_scripts?.length, 1);
   const contentScript = manifest.content_scripts[0];
   assert.deepEqual(contentScript.matches, ["http://*/*", "https://*/*"], "Keep content scripts scoped to HTTP(S)");
@@ -76,17 +98,17 @@ function checkRepository(root = path.resolve(__dirname, "..")) {
     assert.ok(Array.isArray(rules.labels?.[category]) && rules.labels[category].length > 0, `Missing ${category} labels`);
     assert.ok(rules.labels[category].every((label) => typeof label === "string" && label.trim()), `Invalid ${category} label`);
   }
-  return { manifest, runtimeFiles: RUNTIME_FILES, providerCount: ids.size };
+  return { manifest, runtimeFiles: RUNTIME_FILES, runtimeAssets: RUNTIME_ASSETS, providerCount: ids.size };
 }
 
 if (require.main === module) {
   try {
     const result = checkRepository();
-    console.log(`Checked ${result.runtimeFiles.length} runtime files, Manifest V3, and ${result.providerCount} provider rules.`);
+    console.log(`Checked ${result.runtimeFiles.length} runtime files, ${result.runtimeAssets.length} icons, Manifest V3, and ${result.providerCount} provider rules.`);
   } catch (error) {
     console.error(`Check failed: ${error.message}`);
     process.exitCode = 1;
   }
 }
 
-module.exports = { checkRepository, RUNTIME_FILES };
+module.exports = { checkRepository, RUNTIME_FILES, RUNTIME_ASSETS };

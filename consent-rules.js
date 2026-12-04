@@ -352,6 +352,107 @@
       "save": [
         "button[data-cookie-button-function=\"save-cookies\"]"
       ]
+    },
+    // Version 2.2.0 adapters. Evidence and limits: docs/COVERAGE-2.2.md.
+    {
+      id: 'shopify-privacy-banner',
+      roots: ['#shopify-pc__banner', '#shopify-pc__prefs__dialog'],
+      reject: ['#shopify-pc__banner__btn-decline', '#shopify-pc__prefs__header-decline'],
+      accept: ['#shopify-pc__banner__btn-accept', '#shopify-pc__prefs__header-accept'],
+      manage: ['#shopify-pc__banner__btn-manage-prefs'],
+      save: ['#shopify-pc__prefs__header-save']
+    },
+    {
+      // Only the layer classes are roots: the floating privacy button shares the
+      // same container ID and must never be treated as a consent prompt.
+      id: 'usercentrics-v3',
+      roots: ['#uc-main-dialog.first', '#uc-main-dialog.second'],
+      reject: ['#deny'],
+      strictActions: true,
+      accept: ['#accept'],
+      manage: ['#more'],
+      save: ['#save']
+    },
+    {
+      // Two-button messages offer no first-layer refusal and stay untouched.
+      id: 'google-privacy-messaging',
+      roots: ['.fc-consent-root'],
+      reject: ['.fc-cta-do-not-consent'],
+      strictActions: true,
+      accept: ['.fc-cta-consent']
+    },
+    {
+      id: 'hubspot',
+      roots: ['#hs-eu-cookie-confirmation'],
+      reject: ['#hs-eu-decline-button'],
+      accept: ['#hs-eu-confirmation-button']
+    },
+    {
+      id: 'wix',
+      roots: ['[data-hook="ccsu-banner-root"]'],
+      reject: ['[data-hook="ccsu-banner-decline-all"]'],
+      accept: ['[data-hook="ccsu-banner-accept"]'],
+      manage: ['[data-hook="ccsu-banner-settings"]']
+    },
+    {
+      id: 'amazon',
+      roots: ['form#cos-banner'],
+      reject: ['#sp-cc-rejectall-link'],
+      accept: ['#sp-cc-accept']
+    },
+    {
+      id: 'govuk-cookie-banner',
+      roots: ['.govuk-cookie-banner'],
+      reject: ['button[value="reject"]', 'button[data-reject-cookies="true"]'],
+      accept: ['button[value="accept"]', 'button[data-accept-cookies="true"]']
+    },
+    {
+      // The NHS refusal button's ID ends in "accept"; it accepts necessary cookies only.
+      id: 'nhsuk-cookie-banner',
+      roots: ['#nhsuk-cookie-banner'],
+      reject: ['button#nhsuk-cookie-banner__link_accept'],
+      accept: ['#nhsuk-cookie-banner__link_accept_analytics']
+    },
+    {
+      id: 'termsfeed',
+      roots: ['.termsfeed-com---nb', '.termsfeed-com---pc-dialog'],
+      reject: ['button.cc-nb-reject'],
+      accept: ['button.cc-nb-okagree'],
+      manage: ['button.cc-nb-changep'],
+      save: ['.cc-cp-foot-save']
+    },
+    {
+      id: 'crownpeak-evidon',
+      roots: ['.evidon-banner'],
+      reject: ['#_evidon-decline-button', '.evidon-banner-declinebutton'],
+      accept: ['#_evidon-accept-button', '.evidon-banner-acceptbutton']
+    },
+    {
+      // The always-visible fs-cc="manager" widget is deliberately not a root.
+      id: 'finsweet-cookie-consent',
+      roots: ['[fs-cc="banner"]', '[fs-cc="preferences"]'],
+      reject: ['[fs-cc="deny"]'],
+      accept: ['[fs-cc="allow"]'],
+      manage: ['[fs-cc="open-preferences"]'],
+      save: ['[fs-cc="submit"]']
+    },
+    {
+      id: 'cookies-eu-banner',
+      roots: ['#cookies-eu-banner'],
+      reject: ['#cookies-eu-reject'],
+      accept: ['#cookies-eu-accept']
+    },
+    {
+      id: 'react-cookie-consent',
+      roots: ['.CookieConsent:has(#rcc-decline-button)'],
+      reject: ['button#rcc-decline-button'],
+      accept: ['button#rcc-confirm-button']
+    },
+    {
+      id: 'vue-cookie-accept-decline',
+      roots: ['.cookie.cookie__bar', '.cookie.cookie__floating'],
+      reject: ['.cookie__bar__buttons__button--decline', '.cookie__floating__buttons__button--decline'],
+      accept: ['.cookie__bar__buttons__button--accept', '.cookie__floating__buttons__button--accept']
     }
   ];
 
@@ -415,7 +516,65 @@
       '모두 거부', '거부', '필수 쿠키만',
       'अस्वीकार करें', 'सभी अस्वीकार करें', 'केवल आवश्यक',
       'tolak', 'tolak semua', 'hanya yang diperlukan', 'hanya kuki yang diperlukan',
-      'từ chối', 'từ chối tất cả', 'chỉ cookie cần thiết'
+      'từ chối', 'từ chối tất cả', 'chỉ cookie cần thiết',
+      // 2.2.0: more exact refusal wording seen on large sites and platform banners.
+      'reject analytics cookies', 'reject analytics', 'reject all optional cookies', 'reject non-necessary cookies',
+      'reject unnecessary cookies', 'reject tracking cookies', 'reject and close', 'reject all and close',
+      'decline cookies', 'decline all cookies', 'decline optional cookies', 'decline all optional cookies',
+      'decline non-essential cookies', 'decline analytics cookies', 'decline and close', 'decline optional',
+      'deny all cookies', 'deny optional cookies', 'deny non-essential cookies', 'deny and close',
+      'refuse all cookies', 'refuse optional cookies', 'refuse non-essential cookies', 'refuse and close',
+      'disagree', 'i disagree', 'i do not agree', "i don't agree", 'i do not accept', "i don't accept",
+      'i do not consent', "i don't consent", 'do not use analytics cookies', "don't use analytics cookies",
+      'only allow essential cookies', 'only allow necessary cookies', 'allow necessary only', 'allow essential only',
+      'necessary cookies only', 'essential cookies only', 'strictly necessary only', 'strictly necessary cookies only',
+      'use essential cookies only', 'use only essential cookies', 'use only necessary cookies',
+      'accept essential cookies only', 'accept essential only', 'accept required cookies only', 'required cookies only',
+      'required only', 'only required cookies', 'continue with necessary cookies only', 'continue with essential cookies only',
+      'alle cookies ablehnen', 'optionale cookies ablehnen', 'ablehnen und schließen', 'ich lehne ab', 'nicht zustimmen',
+      'ohne einwilligung fortfahren', 'weiter ohne einwilligung', 'nur notwendige cookies akzeptieren',
+      'nur notwendige cookies zulassen', 'nur essenzielle cookies akzeptieren', 'nur erforderliche', 'nur essenzielle',
+      'nur technisch notwendige', 'nur technisch notwendige cookies zulassen',
+      'refuser tous les cookies', 'refuser les cookies', 'refuser les cookies non essentiels', 'refuser les cookies optionnels',
+      'tout rejeter', 'rejeter', 'rejeter tout', 'je refuse', 'refuser et fermer', 'non merci',
+      'accepter uniquement les cookies essentiels', 'uniquement les cookies essentiels', 'cookies essentiels uniquement',
+      'rechazar cookies', 'rechazar y cerrar', 'rechazar cookies opcionales', 'no acepto', 'denegar', 'denegar todo',
+      'denegar todas', 'solo esenciales', 'solo las necesarias', 'aceptar solo esenciales', 'aceptar solo las esenciales',
+      'rifiuta tutti i cookie', 'rifiuta i cookie', 'rifiuta e chiudi', 'non accetto', 'nega', 'nega tutto',
+      'accetta solo necessari', 'accetta solo i necessari', 'accetta solo cookie tecnici', 'solo cookie tecnici',
+      'rejeitar cookies', 'rejeitar todos os cookies', 'recusar cookies', 'recusar todos os cookies', 'não aceito',
+      'negar', 'negar todos', 'aceitar apenas essenciais', 'apenas essenciais',
+      'alle cookies weigeren', 'cookies weigeren', 'afwijzen', 'alles afwijzen', 'alle afwijzen', 'niet akkoord',
+      'alleen essentiële cookies', 'alleen functionele cookies', 'nee, bedankt', 'nee bedankt',
+      'odrzucam', 'nie zgadzam się', 'nie wyrażam zgody', 'odrzuć wszystkie pliki cookie',
+      'odmítnout všechny', 'odmítnout všechny cookies', 'odmietnuť všetky',
+      'afvis alle cookies', 'afvis cookies', 'afslå', 'afslå alle', 'tillad kun nødvendige',
+      'neka alla cookies', 'avvisa alla cookies', 'avböj', 'avböj alla', 'tillåt endast nödvändiga',
+      'avvis alle informasjonskapsler', 'avslå', 'avslå alle', 'tillat bare nødvendige',
+      'hylkää evästeet', 'kiellä kaikki', 'salli vain välttämättömät',
+      'απορρίπτω', 'απόρριψη cookies', 'refuz', 'resping', 'refuză', 'refuz toate', 'respinge toate cookie-urile',
+      'elutasítom', 'mindet elutasítom', 'отказ', 'откажи всички', 'отхвърли всички', 'отхвърлям',
+      'odbaci', 'odbaci sve', 'odbij sve kolačiće', 'zavrni piškotke', 'zavrni vse piškotke', 'zavrnem',
+      'lükka tagasi', 'lükka kõik tagasi', 'noraidīt visu', 'atteikties', 'atsisakyti', 'atsisakyti visų',
+      'reddediyorum', 'tüm çerezleri reddet', 'çerezleri reddet', 'kabul etmiyorum',
+      'отказаться', 'не принимать', 'отклонить все cookie', 'только необходимые cookie', 'відмовитися', 'відхилити все',
+      'رفض الجميع', 'لا أوافق', 'رفض ملفات تعريف الارتباط', 'דחייה', 'סירוב', 'דחה את כל העוגיות',
+      '拒绝全部', '拒绝所有 cookie', '仅接受必要的 cookie', '仅接受必要', '拒絕所有', '拒絕全部', '只接受必要',
+      '拒否', 'すべて拒否する', '全て拒否する', 'すべての cookie を拒否', '同意しない', '必要なものだけ許可',
+      '모두 거절', '거절', '필수 쿠키만 허용', '동의하지 않음', '동의 안 함', 'अस्वीकार', 'सभी को अस्वीकार करें',
+      'tolak semua cookie', 'tolak cookie', 'saya tidak setuju', 'từ chối tất cả cookie', 'không đồng ý',
+      // Additional languages: Welsh, Catalan, Galician, Basque, Icelandic, Serbian,
+      // Macedonian, Albanian, Persian, Urdu, Thai, Filipino, Bengali, Swahili, Afrikaans.
+      'gwrthod', 'gwrthod y cyfan', 'gwrthod pob cwci', 'gwrthod cwcis ychwanegol', 'gwrthod cwcis dadansoddi',
+      'gwrthod cwcis dadansoddol', 'cwcis hanfodol yn unig',
+      'rebutja', 'rebutjar', 'rebutja-ho tot', 'rebutjar-ho tot', 'rebutja totes', 'rebutjar totes',
+      'només les necessàries', 'només galetes necessàries',
+      'rexeitar', 'rexeitar todo', 'rexeitar todas', 'ukatu', 'ukatu guztiak', 'guztiak ukatu', 'baztertu guztiak',
+      'hafna', 'hafna öllu', 'hafna öllum', 'aðeins nauðsynlegar',
+      'одбиј', 'одбиј све', 'одбаци све', 'само неопходни', 'одбиј ги сите', 'refuzo', 'refuzo të gjitha',
+      'رد همه', 'رد کردن همه', 'سب مسترد کریں', 'مسترد کریں', 'ปฏิเสธ', 'ปฏิเสธทั้งหมด',
+      'tanggihan', 'tanggihan lahat', 'প্রত্যাখ্যান করুন', 'সব প্রত্যাখ্যান করুন', 'kataa', 'kataa zote',
+      'weier', 'weier alles'
     ],
     manage: [
       'manage preferences', 'manage cookie preferences', 'manage cookies', 'cookie settings', 'cookie preferences',
@@ -436,7 +595,17 @@
       'ayarlar', 'özelleştir', 'настроить', 'налаштування', 'налаштувати',
       'الإعدادات', 'تخصيص', 'הגדרות', 'התאמה אישית', '设置', '自定义', '設定', '自訂',
       '設定する', 'カスタマイズ', '설정', '맞춤 설정', 'सेटिंग', 'अनुकूलित करें',
-      'pengaturan', 'sesuaikan', 'cài đặt', 'tùy chỉnh'
+      'pengaturan', 'sesuaikan', 'cài đặt', 'tùy chỉnh',
+      'cookies settings', 'cookies preferences', 'manage settings', 'manage choices', 'manage my preferences',
+      'manage privacy settings', 'manage consent', 'manage cookie settings', 'cookie options', 'customise choices',
+      'customize choices', 'change preferences', 'set preferences', 'let me choose', 'show purposes',
+      'privacy preferences', 'advanced settings',
+      'cookie einstellungen', 'einstellungen anpassen', 'mehr optionen', 'optionen verwalten',
+      'individuelle einstellungen', 'präferenzen verwalten', 'gérer les cookies', 'paramétrer les cookies',
+      'personnaliser mes choix', "plus d'options", 'configurar cookies', 'gestionar cookies', 'más opciones',
+      'personalizar cookies', 'gestisci cookie', 'personalizza cookie', 'impostazioni dei cookie', 'più opzioni',
+      'cookies beheren', 'instellingen aanpassen', 'meer opties', 'voorkeuren instellen', 'gerir cookies',
+      'gerenciar cookies', 'mais opções', 'gosodiadau cwcis', 'personalitza', 'preferències'
     ],
     save: [
       'save preferences', 'save my preferences', 'save settings', 'save choices', 'confirm choices', 'confirm selection',
@@ -453,7 +622,16 @@
       'salvesta eelistused', 'saglabāt iestatījumus', 'išsaugoti nustatymus', 'tercihleri kaydet',
       'сохранить настройки', 'сохранить выбор', 'зберегти налаштування', 'حفظ التفضيلات', 'שמירת העדפות',
       '保存设置', '保存偏好', '儲存設定', '設定を保存', '선택 저장', '설정 저장',
-      'प्राथमिकताएं सहेजें', 'simpan preferensi', 'lưu tùy chọn'
+      'प्राथमिकताएं सहेजें', 'simpan preferensi', 'lưu tùy chọn',
+      'save my choices', 'save selection', 'save cookie settings', 'save cookie preferences', 'save and exit',
+      'save & exit', 'save & close', 'save my settings', 'save current settings', 'confirm preferences',
+      'confirm my preferences', 'allow selected', 'allow selected cookies', 'accept selected cookies',
+      'auswahl erlauben', 'auswahl zulassen', 'auswahl übernehmen', 'speichern und schließen', 'einstellungen bestätigen',
+      'enregistrer et fermer', 'valider la sélection', 'confirmer la sélection', 'enregistrer mes préférences',
+      'enregistrer mes paramètres', 'guardar y salir', 'guardar y cerrar', 'guardar selección', 'permitir selección',
+      'aceptar selección', 'salva e chiudi', 'salva le mie scelte', 'salva le preferenze', 'accetta selezionati',
+      'consenti selezionati', 'opslaan en sluiten', 'keuze opslaan', 'selectie toestaan', 'voorkeuren bewaren',
+      'guardar e sair', 'salvar e fechar', 'guardar seleção', 'permitir seleção', 'cadw dewisiadau', 'cadw gosodiadau'
     ],
     accept: [
       'accept', 'accept all', 'accept all cookies', 'allow all', 'allow all cookies', 'agree', 'agree to all', 'i agree',
@@ -466,7 +644,18 @@
       'prihvati sve', 'sprejmi vse', 'nõustu kõigiga', 'piekrist visām', 'priimti visus',
       'tümünü kabul et', 'принять все', 'прийняти всі', 'قبول الكل', 'אישור הכל',
       '全部接受', '接受所有', '全部同意', 'すべて同意', 'すべて許可', '모두 동의', 'सभी स्वीकार करें',
-      'terima semua', 'chấp nhận tất cả'
+      'terima semua', 'chấp nhận tất cả',
+      'accept cookies', 'allow cookies', 'accept and close', 'accept & close', 'accept and continue', 'agree and continue',
+      'i accept', 'i consent', 'yes, i consent', 'i understand', 'understood', 'yes, i agree', 'yes, i accept', 'continue',
+      'allow all and continue', 'accept analytics cookies', 'accept additional cookies', "i'm ok with analytics cookies",
+      'alle cookies akzeptieren', 'cookies akzeptieren', 'akzeptieren und schließen', 'einverstanden', 'alle zulassen',
+      'alles zulassen', 'ich stimme zu', 'accepter les cookies', 'accepter et fermer', 'accepter tous les cookies',
+      'autoriser tous les cookies', 'tout autoriser', 'aceptar cookies', 'aceptar todas las cookies', 'aceptar y cerrar',
+      'permitir todas', 'acepto', 'accetta i cookie', 'accetta tutti i cookie', 'accetta e chiudi', 'accetto',
+      'consenti tutti', 'aceitar cookies', 'aceitar todos os cookies', 'aceito', 'permitir todos',
+      'alle cookies accepteren', 'cookies accepteren', 'akkoord', 'alles toestaan', 'derbyn', 'derbyn y cyfan',
+      'derbyn cwcis ychwanegol', 'derbyn cwcis dadansoddi', 'accepta-ho tot', 'acceptar totes', 'zaakceptuj wszystkie',
+      'akceptuję', 'принять', 'kabul et', 'hyväksy', 'acceptera'
     ],
     necessary: [
       'strictly necessary', 'strictly necessary cookies', 'necessary', 'necessary cookies', 'essential', 'essential cookies',
@@ -478,7 +667,9 @@
       'necesare', 'esențiale', 'szükséges', 'elengedhetetlen', 'необходими', 'задължителни', 'nužni',
       'obavezni', 'nujni', 'obvezni', 'vajalikud', 'hädavajalikud', 'nepieciešamās', 'būtini', 'būtinieji',
       'gerekli', 'zorunlu', 'необходимые', 'обязательные', 'необхідні', 'обов’язкові', 'ضرورية', 'الضرورية',
-      'הכרחיים', 'חיוניים', '必要', '必需', '必須', '필수', 'आवश्यक', 'diperlukan', 'esensial', 'cần thiết'
+      'הכרחיים', 'חיוניים', '必要', '必需', '必須', '필수', 'आवश्यक', 'diperlukan', 'esensial', 'cần thiết',
+      'technical cookies', 'technically necessary', 'technically necessary cookies', 'always enabled', 'always on',
+      'mandatory', 'hanfodol', 'cwcis hanfodol', 'necessàries', 'nauðsynlegar'
     ],
     optional: [
       'optional', 'optional cookies', 'non-essential', 'non-essential cookies',
@@ -497,7 +688,12 @@
       'turundus', 'mārketings', 'statistiniai', 'rinkodaros', 'istatistik', 'reklam', 'analiz',
       'статистика', 'рекламные', 'маркетинг', 'статистичні', 'рекламні', 'إحصائية', 'التسويق',
       'الإعلانات', 'שיווק', 'פרסום', '统计', '廣告', '广告', '分析', '行銷', '营销',
-      '広告', 'マーケティング', '통계', '광고', '마케팅', 'विश्लेषण', 'विज्ञापन', 'statistik', 'iklan', 'quảng cáo'
+      '広告', 'マーケティング', '통계', '광고', '마케팅', 'विश्लेषण', 'विज्ञापन', 'statistik', 'iklan', 'quảng cáo',
+      'functionality', 'functionality cookies', 'tracking and performance', 'targeting and advertising',
+      'social media', 'social media cookies', 'preferences', 'preference cookies', 'external media',
+      'third-party cookies', 'third party cookies', 'advertisement', 'advertisement cookies', 'ads', 'measurement',
+      'audience measurement', 'personalised advertising', 'personalized advertising', 'personalised ads',
+      'personalized ads', 'marketing and analytics', 'dadansoddi', 'marchnata', 'analítiques', 'publicitat', 'màrqueting'
     ],
     cookieContext: [
       'cookie', 'cookies', 'tracking technologies', 'tracking preferences', 'tracking cookies',
@@ -508,7 +704,8 @@
       'sütik', 'sütiket', 'бисквитк', 'kolačić', 'kolačići', 'piškot', 'piškotki',
       'küpsis', 'küpsised', 'küpsiste', 'sīkdat', 'sīkdatnes', 'slapuk', 'slapukai',
       'çerez', 'çerezler', 'çerezleri', 'куки', 'файлы cookie', 'файли cookie',
-      'ملفات تعريف الارتباط', 'עוגיות', 'クッキー', '쿠키', 'कुकी', 'kuki'
+      'ملفات تعريف الارتباط', 'עוגיות', 'クッキー', '쿠키', 'कुकी', 'kuki',
+      'cwcis', 'cwci', 'galetes', 'vafrakökur', 'kakor', 'колачиће', 'คุกกี้', 'کوکی', 'vidakuzi'
     ],
     consent: [
       'cookie', 'cookies', 'consent', 'tracking technologies', 'privacy preferences', 'privacy choices',
@@ -521,7 +718,8 @@
       'sīkdat', 'slapuk', 'çerez', 'gizlilik', 'файлы cookie', 'куки', 'конфиденциальност',
       'файли cookie', 'згода', 'ملفات تعريف الارتباط', 'الخصوصية', 'עוגיות', 'פרטיות',
       '隐私', '隱私', 'クッキー', 'プライバシー', '쿠키', '개인정보', 'कुकी', 'गोपनीयता',
-      'kuki', 'persetujuan', 'quyền riêng tư'
+      'kuki', 'persetujuan', 'quyền riêng tư',
+      'cwcis', 'caniatâd', 'galetes', 'consentiment', 'vafrakökur', 'samþykki', 'رضایت', 'ความยินยอม'
     ]
   };
 

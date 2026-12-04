@@ -1,12 +1,12 @@
 # Research and coverage notes
 
-Initial research: 17 October 2026; expanded on 24 October 2026 in [Expanded coverage](EXPANDED-COVERAGE.md). This document distinguishes source inspection from browser testing. It does **not** claim that the extension has been tested on every deployment of any vendor, or that a successful UI click proves that a website stops tracking.
+Initial research: 17 October 2026; expanded on 24 October 2026 in [Expanded coverage](EXPANDED-COVERAGE.md) and on 4 December 2026 in [Coverage added in 2.2.0](COVERAGE-2.2.md). This document distinguishes source inspection from browser testing. It does **not** claim that the extension has been tested on every deployment of any vendor, or that a successful UI click proves that a website stops tracking.
 
 ## Objective and limits
 
 The extension expresses the user's rejection of optional cookies through the consent interface exposed by the website. Necessary cookies, including session/login cookies and the cookie recording refusal, may remain. A browser content script cannot guarantee that every website honors consent, remove all server-side tracking, or prevent cookies already set before a banner appears. Cookie removal and consent rejection are different operations.
 
-Coverage combines explicit provider selectors with exact multilingual action labels inside a qualified cookie interface. The original 19 provider records listed below are expanded to 34 in version 2.1.0. CookieYes and OrestBida have separate modern and legacy records; Osano's hosted CMP and original open-source CookieConsent have different interfaces. These are compatibility rules, not measured success percentages.
+Coverage combines explicit provider selectors with exact multilingual action labels inside a qualified cookie interface. The original 19 provider records listed below are expanded to 34 in version 2.1.0 and 48 in version 2.2.0. CookieYes and OrestBida have separate modern and legacy records; Osano's hosted CMP and original open-source CookieConsent have different interfaces. These are compatibility rules, not measured success percentages.
 
 ## Method
 
@@ -42,7 +42,7 @@ Status for the entries below: **documentation/source inspected**. The table desc
 
 ## Language and classification policy
 
-The vocabulary contains explicit action phrases in 30+ languages, including English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Danish, Swedish, Norwegian, Finnish, Greek, Romanian, Hungarian, Bulgarian, Croatian, Slovenian, Estonian, Latvian, Lithuanian, Turkish, Russian, Ukrainian, Arabic, Hebrew, Chinese, Japanese, Korean, Hindi, Indonesian and Vietnamese. This is a phrase collection, not a professionally audited translation pack or a claim of full language coverage.
+The vocabulary contains explicit action phrases in 45+ languages, including English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Danish, Swedish, Norwegian, Finnish, Greek, Romanian, Hungarian, Bulgarian, Croatian, Slovenian, Estonian, Latvian, Lithuanian, Turkish, Russian, Ukrainian, Arabic, Hebrew, Chinese, Japanese, Korean, Hindi, Indonesian and Vietnamese, with Welsh, Catalan, Galician, Basque, Icelandic, Serbian, Macedonian, Albanian, Persian, Urdu, Thai, Filipino, Bengali, Swahili and Afrikaans added in 2.2.0. This is a phrase collection, not a professionally audited translation pack or a claim of full language coverage.
 
 Action matching is exact after Unicode NFKC normalization, case normalization, whitespace cleanup, directional-mark cleanup and trailing-punctuation removal. This reduces substring errors such as confusing “accept only necessary” with “accept all”. Explicit necessary-only phrases are refusal actions. Generic category words and optional category words are exposed separately. Cookie context uses explicit cookie/tracking terminology; a bare reference to consent, privacy, or data processing cannot qualify an unrelated dialog such as medical consent.
 
@@ -53,7 +53,7 @@ Provider rules handle configured text independently of these phrases when the se
 - **Close is not refusal.** OneTrust, iubenda, Cookie Notice and other configurations demonstrate materially different close semantics. The extension must not hide or delete banners as a substitute for submitting a choice.
 - **Button position/style is not semantics.** No `:first-child`, generic secondary-button selector, or button-color heuristic determines refusal. Quantcast layouts can use secondary buttons for different actions, so no broad secondary selector was included.
 - **Sourcepoint action classes must be verified.** Version 2.1.0 uses the vendor's documented rejection classes `sp_choice_type_13` and `sp_choice_type_REJECT_ALL`. `sp_choice_type_11` is acceptance. Sourcepoint choices use only verified action selectors: custom JavaScript, dismissal, subscription and legitimate-interest-only choices are not guessed from labels. See [the expansion evidence](EXPANDED-COVERAGE.md).
-- **Other CMPs are not automatically covered by name.** Quantcast, older Borlabs, new Usercentrics templates and heavily customized CMPs still require matching source-verified selectors or the conservative language fallback. The expansion adds specific TrustArc, Termly and CookieScript interfaces, not every generation of those vendors.
+- **Other CMPs are not automatically covered by name.** InMobi (formerly Quantcast) Choice, older Borlabs and heavily customized CMPs still require matching source-verified selectors or the conservative language fallback. Usercentrics Web CMP v3 gained a dedicated adapter in 2.2.0. The expansion adds specific TrustArc, Termly and CookieScript interfaces, not every generation of those vendors.
 - **A disabled or ambiguous interface is left to the user.** Accept-only banners, pay-or-consent flows, browser-internal pages, inaccessible frames, closed shadow roots, and interfaces requiring trusted physical input may remain. The extension does not bypass paywalls or purchase alternatives.
 - **Necessary-only consent still permits necessary cookies.** The browser does not provide a universal way to determine whether every website's category assignment is honest or technically accurate.
 

@@ -5,7 +5,12 @@
   if (!rules) return;
   const CONTROL = 'button, a, [role="button"], input[type="button"], input[type="submit"]';
   const TOGGLE = 'input[type="checkbox"], [role="switch"], [role="checkbox"]';
-  const CANDIDATE = 'dialog, [role="dialog"], [role="alertdialog"], [role="alert"], [id*="cookie" i], [class*="cookie" i], [id*="consent" i], [class*="consent" i], [id*="gdpr" i]';
+  const CANDIDATE = 'dialog, [role="dialog"], [role="alertdialog"], [role="alert"], [id*="cookie" i], [class*="cookie" i], [id*="consent" i], [class*="consent" i], [id*="gdpr" i], [class*="gdpr" i], [aria-label*="cookie" i]';
+  // Class/ID hints that name a consent container (shape) and those strong enough to
+  // establish the consent context by themselves (context). "cookie-bar" and "cookie-popup"
+  // are shape only: a dessert promotion can use those names too.
+  const SHAPE_HINT = /(?:cookies?|consent|gdpr)[-_ ]?(?:eu[-_ ]?)?(?:banner|bar|modal|dialog|notice|popup|settings|preferences|box|overlay|wall)|(?:banner|modal|dialog|popup|bar)[-_ ]?(?:cookies?|consent)|consent/i;
+  const CONTEXT_HINT = /cookies?[-_ ]?(?:eu[-_ ]?)?(?:banner|modal|dialog|notice|settings|preferences|consent|law)|consent|gdpr/i;
   const roots = new Map();
   const contexts = new Map();
   const normalize = rules.normalizeLabel;
@@ -20,9 +25,10 @@
   }
   function parentOf(el) { return el.parentElement || el.getRootNode()?.host || null; }
   function visible(el) {
+    if (!el || typeof el !== 'object') return false;
     if (visibilityCache.has(el)) return visibilityCache.get(el);
     const result = visibleUncached(el);
-    if (el) visibilityCache.set(el, result);
+    visibilityCache.set(el, result);
     return result;
   }
   function visibleUncached(el) {
@@ -40,7 +46,9 @@
     return !el.disabled && !el.matches(':disabled') && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[inert]');
   }
   function visibleContainer(container) {
-    if (visible(container.host || container)) return true;
+    // Only a ShadowRoot is represented by its host. <a> and <area> also have a
+    // string .host (the URL host), which must not replace the element itself.
+    if (visible(container instanceof ShadowRoot ? container.host : container)) return true;
     // display:contents and zero-height hosts can still contain a visible fixed UI.
     // visible(child) checks the complete ancestor chain, including hidden hosts.
     return query(container, CONTROL).some(visible);
@@ -95,7 +103,8 @@
     });
   }
   function genericContext(el) {
-    if (!el || ['HTML', 'BODY', 'MAIN'].includes(el.tagName)) return false;
+    // A control (for example a "Cookie settings" link) is never itself a consent container.
+    if (!el || ['HTML', 'BODY', 'MAIN'].includes(el.tagName) || el.matches?.(CONTROL)) return false;
     if (contextCache.has(el)) return contextCache.get(el);
     const result = genericContextUncached(el);
     contextCache.set(el, result);
@@ -105,9 +114,10 @@
     const hint = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
     const style = getComputedStyle(el);
     const dedicated = /^(consent\.google\.com|consent\.youtube\.com)$/.test(location.hostname) && el.tagName === 'FORM';
-    const shape = dedicated || el.matches('dialog, [role="dialog"], [role="alertdialog"], [role="alert"]') ||
-      style.position === 'fixed' || style.position === 'sticky' ||
-      /(?:cookie|consent|gdpr)[-_ ]?(?:banner|modal|dialog|notice|settings|preferences)|(?:banner|modal|dialog)[-_ ]?(?:cookie|consent)|consent/i.test(hint);
+    // A labelled landmark such as GOV.UK's role="region" aria-label="Cookies on …" is a banner shape.
+    const region = el.matches('[role="region"]') && /cookie|consent/i.test(el.getAttribute('aria-label') || '');
+    const shape = dedicated || region || el.matches('dialog, [role="dialog"], [role="alertdialog"], [role="alert"]') ||
+      style.position === 'fixed' || style.position === 'sticky' || SHAPE_HINT.test(hint);
     if (!shape || !visibleContainer(el)) return false;
     const raw = (dedicated ? document.body?.textContent : el.textContent) || '';
     if (raw.length > 16000) return false;
@@ -116,8 +126,8 @@
     if (!hasTerm(text, cookieTerms)) return false;
     const technicalTerms = rules.labels.consent.filter(term => !cookieTerms.includes(term));
     // A shopping dialog about edible cookies is not a consent banner.
-    return dedicated || /cookie[-_ ]?(?:banner|modal|dialog|notice|settings|preferences|consent)|consent|gdpr/i.test(hint) ||
-      hasTerm(text, technicalTerms) || /\b(?:use|uses|using|manage|optional|essential|necessary|tracking) (?:the |our |these )?cookies\b/.test(text);
+    return dedicated || CONTEXT_HINT.test(hint) ||
+      hasTerm(text, technicalTerms) || /\b(?:use|uses|using|manage|optional|essential|necessary|tracking|analytics|additional) (?:the |our |these |some )?cookies\b/.test(text);
   }
   function collectContexts(root) {
     const found = new Map();

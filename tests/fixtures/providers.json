@@ -177,5 +177,174 @@
     "rejectSelectors": [
       "button[data-cookie-button-function=\"reject-all-cookies\"]"
     ]
+  },
+  {
+    "id": "shopify-privacy-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"shopify-pc__banner__wrapper\"><div id=\"shopify-pc__banner\" class=\"shopify-pc__banner__dialog\" role=\"alertdialog\" aria-label=\"Cookie banner\"><p>Provider controls</p><button id=\"shopify-pc__banner__btn-manage-prefs\" onclick=\"events.push('manage')\">Manage preferences</button><button id=\"shopify-pc__banner__btn-decline\" class=\"shopify-pc__banner__btn-decline\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Decline</button><button id=\"shopify-pc__banner__btn-accept\" class=\"shopify-pc__banner__btn-accept\" onclick=\"events.push('accept')\">Accept</button></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "shopify-privacy-banner-19",
+    "rejectSelectors": [
+      "#shopify-pc__banner__btn-decline",
+      "#shopify-pc__prefs__header-decline"
+    ]
+  },
+  {
+    "id": "shopify-privacy-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"shopify-pc__prefs\"><div id=\"shopify-pc__prefs__dialog\" class=\"shopify-pc__prefs__dialog\" role=\"dialog\" aria-label=\"Cookie preferences\"><header><button id=\"shopify-pc__prefs__header-accept\" onclick=\"events.push('accept')\">Accept all</button><button id=\"shopify-pc__prefs__header-decline\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Decline all</button><button id=\"shopify-pc__prefs__header-save\" onclick=\"events.push('unsafe-save')\">Save my choices</button></header><label><input type=\"checkbox\" checked onchange=\"events.push('toggle')\">Marketing</label><label><input type=\"checkbox\" checked onchange=\"events.push('toggle')\">Analytics</label></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "shopify-privacy-banner-20",
+    "rejectSelectors": [
+      "#shopify-pc__banner__btn-decline",
+      "#shopify-pc__prefs__header-decline"
+    ]
+  },
+  {
+    "id": "usercentrics-v3",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"uc-main-dialog\" class=\"first desktop gdpr\" role=\"dialog\" aria-label=\"Privacy settings\"><p id=\"uc-privacy-description\">Provider controls</p><button id=\"more\" onclick=\"events.push('manage')\">More information</button><button id=\"deny\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Deny</button><button id=\"accept\" onclick=\"events.push('accept')\">Accept all</button></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "usercentrics-v3-21",
+    "rejectSelectors": [
+      "#deny"
+    ]
+  },
+  {
+    "id": "google-privacy-messaging",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"fc-consent-root\"><div class=\"fc-dialog-container\"><div class=\"fc-dialog fc-choice-dialog\" role=\"dialog\" aria-label=\"Provider controls\"><div class=\"fc-footer-buttons-container\"><div class=\"fc-footer-buttons\"><button class=\"fc-button fc-cta-do-not-consent fc-secondary-button\" aria-label=\"Do not consent\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Do not consent</button><button class=\"fc-button fc-cta-consent fc-primary-button\" aria-label=\"Consent\" onclick=\"events.push('accept')\">Consent</button><button class=\"fc-button fc-cta-manage-options fc-secondary-button\" aria-label=\"Manage options\" onclick=\"events.push('manage')\">Manage options</button></div></div></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "google-privacy-messaging-22",
+    "rejectSelectors": [
+      ".fc-cta-do-not-consent"
+    ]
+  },
+  {
+    "id": "hubspot",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"hs-eu-cookie-confirmation\" class=\"can-use-gradients\"><div id=\"hs-eu-cookie-confirmation-inner\"><p>Provider controls</p><div id=\"hs-en-cookie-confirmation-buttons-area\"><a id=\"hs-eu-confirmation-button\" href=\"#\" role=\"button\" onclick=\"events.push('accept');return false\">Accept</a><a id=\"hs-eu-decline-button\" href=\"#\" role=\"button\" onclick=\"events.push('reject');this.closest('section').hidden=true;return false\">Decline</a></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "hubspot-23",
+    "rejectSelectors": [
+      "#hs-eu-decline-button"
+    ]
+  },
+  {
+    "id": "wix",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div data-hook=\"ccsu-banner-wrapper\"><div data-hook=\"ccsu-banner-root\"><p>Provider controls</p><ul><li><button data-hook=\"ccsu-banner-settings\" aria-haspopup=\"dialog\" onclick=\"events.push('manage')\">Advanced</button></li><li><button data-hook=\"ccsu-banner-decline-all\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Decline All</button></li><li><button data-hook=\"ccsu-banner-accept\" onclick=\"events.push('accept')\">Accept</button></li></ul></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "wix-24",
+    "rejectSelectors": [
+      "[data-hook=\"ccsu-banner-decline-all\"]"
+    ]
+  },
+  {
+    "id": "amazon",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><form method=\"post\" role=\"dialog\" aria-labelledby=\"sp-cc-header\" id=\"cos-banner\" action=\"/privacyprefs/retail/v3/banner\"><div id=\"sp-cc-header\">Provider controls</div><input id=\"sp-cc-accept\" class=\"a-button-input\" name=\"action\" type=\"submit\" value=\"Vendor acceptance action\" onclick=\"events.push('accept');event.preventDefault()\"><input id=\"sp-cc-rejectall-link\" class=\"a-button-input\" name=\"action\" type=\"submit\" value=\"Vendor refusal action\" onclick=\"events.push('reject');this.closest('section').hidden=true;event.preventDefault()\"><a id=\"sp-cc-customize\" href=\"/privacyprefs/retail\">Customise</a></form></section><script>window.events=window.events||[];</script>",
+    "caseId": "amazon-25",
+    "rejectSelectors": [
+      "#sp-cc-rejectall-link"
+    ]
+  },
+  {
+    "id": "govuk-cookie-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"govuk-cookie-banner\" data-nosnippet role=\"region\" aria-label=\"Cookie banner\"><div class=\"govuk-cookie-banner__message\"><h2>Provider controls</h2><div class=\"govuk-button-group\"><button type=\"submit\" value=\"accept\" name=\"cookies\" class=\"govuk-button\" onclick=\"events.push('accept')\">Accept analytics cookies</button><button type=\"submit\" value=\"reject\" name=\"cookies\" class=\"govuk-button\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Reject analytics cookies</button><a class=\"govuk-link\" href=\"/cookies\">View cookies</a></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "govuk-cookie-banner-26",
+    "rejectSelectors": [
+      "button[value=\"reject\"]",
+      "button[data-reject-cookies=\"true\"]"
+    ]
+  },
+  {
+    "id": "govuk-cookie-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"global-cookie-message\" data-module=\"cookie-banner\" aria-label=\"Cookies on GOV.UK\" class=\"gem-c-cookie-banner govuk-cookie-banner\" role=\"region\"><div class=\"govuk-cookie-banner__message\"><p>Provider controls</p><button type=\"submit\" class=\"gem-c-button govuk-button\" data-accept-cookies=\"true\" data-cookie-types=\"all\" onclick=\"events.push('accept')\">Accept additional cookies</button><button type=\"submit\" class=\"gem-c-button govuk-button\" data-reject-cookies=\"true\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Reject additional cookies</button></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "govuk-cookie-banner-27",
+    "rejectSelectors": [
+      "button[value=\"reject\"]",
+      "button[data-reject-cookies=\"true\"]"
+    ]
+  },
+  {
+    "id": "nhsuk-cookie-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"nhsuk-cookie-banner\"><div class=\"nhsuk-cookie-banner\" id=\"cookiebanner\"><h2>Provider controls</h2><div class=\"nhsuk-button-group\"><button class=\"nhsuk-button\" id=\"nhsuk-cookie-banner__link_accept_analytics\" onclick=\"events.push('accept')\">Accept analytics cookies</button><button class=\"nhsuk-button\" id=\"nhsuk-cookie-banner__link_accept\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Reject analytics cookies</button><a id=\"nhsuk-cookie-banner__link\" href=\"/our-policies/choose-your-cookie-settings/\">Choose your cookie settings</a></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "nhsuk-cookie-banner-28",
+    "rejectSelectors": [
+      "button#nhsuk-cookie-banner__link_accept"
+    ]
+  },
+  {
+    "id": "termsfeed",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"termsfeed-com---nb termsfeed-com---nb-simple\" id=\"termsfeed-com---nb\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"cc-nb-title\"><div class=\"cc-nb-main-container\"><h2 class=\"cc-nb-title\" id=\"cc-nb-title\">Provider controls</h2><div class=\"cc-nb-buttons-container\"><button class=\"cc-nb-okagree\" role=\"button\" onclick=\"events.push('accept')\">I agree</button><button class=\"cc-nb-reject\" role=\"button\" onclick=\"events.push('reject');this.closest('section').hidden=true\">I decline</button><button class=\"cc-nb-changep\" role=\"button\" onclick=\"events.push('manage')\">Change my preferences</button></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "termsfeed-29",
+    "rejectSelectors": [
+      "button.cc-nb-reject"
+    ]
+  },
+  {
+    "id": "crownpeak-evidon",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"_evidon_banner\" class=\"evidon-banner\"><div id=\"_evidon-message\" class=\"evidon-banner-message\">Provider controls</div><button id=\"_evidon-accept-button\" class=\"evidon-banner-acceptbutton\" onclick=\"events.push('accept')\">Accept</button><button id=\"_evidon-decline-button\" class=\"evidon-banner-declinebutton\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Decline</button></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "crownpeak-evidon-30",
+    "rejectSelectors": [
+      "#_evidon-decline-button",
+      ".evidon-banner-declinebutton"
+    ]
+  },
+  {
+    "id": "finsweet-cookie-consent",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div fs-cc=\"banner\" class=\"fs-cc-banner_component\"><div class=\"fs-cc-banner_text\">Provider controls</div><a fs-cc=\"open-preferences\" href=\"#\" onclick=\"events.push('manage');return false\">Preferences</a><a fs-cc=\"deny\" href=\"#\" onclick=\"events.push('reject');this.closest('section').hidden=true;return false\">Deny</a><a fs-cc=\"allow\" href=\"#\" onclick=\"events.push('accept');return false\">Accept</a><div fs-cc=\"close\" onclick=\"events.push('close')\">Close</div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "finsweet-cookie-consent-31",
+    "rejectSelectors": [
+      "[fs-cc=\"deny\"]"
+    ]
+  },
+  {
+    "id": "finsweet-cookie-consent",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div fs-cc=\"preferences\" class=\"fs-cc-prefs_component\"><form><p>Provider controls</p><label><input type=\"checkbox\" fs-cc-checkbox=\"marketing\" checked onchange=\"events.push('toggle')\">Marketing</label></form><div fs-cc=\"deny\" role=\"button\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Reject all cookies</div><div fs-cc=\"allow\" role=\"button\" onclick=\"events.push('accept')\">Allow all cookies</div><div fs-cc=\"submit\" role=\"button\" onclick=\"events.push('unsafe-save')\">Save preferences</div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "finsweet-cookie-consent-32",
+    "rejectSelectors": [
+      "[fs-cc=\"deny\"]"
+    ]
+  },
+  {
+    "id": "cookies-eu-banner",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div id=\"cookies-eu-banner\"><p>Provider controls</p><a href=\"/privacy\" id=\"cookies-eu-more\">Read more</a><button id=\"cookies-eu-reject\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Reject</button><button id=\"cookies-eu-accept\" onclick=\"events.push('accept')\">Accept</button></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "cookies-eu-banner-33",
+    "rejectSelectors": [
+      "#cookies-eu-reject"
+    ]
+  },
+  {
+    "id": "react-cookie-consent",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"CookieConsent\"><div class=\"\">Provider controls</div><div class=\"\"><button class=\"\" id=\"rcc-decline-button\" aria-label=\"Decline cookies\" onclick=\"events.push('reject');this.closest('section').hidden=true\">I decline</button><button class=\"\" id=\"rcc-confirm-button\" aria-label=\"Accept cookies\" onclick=\"events.push('accept')\">I understand</button></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "react-cookie-consent-34",
+    "rejectSelectors": [
+      "button#rcc-decline-button"
+    ]
+  },
+  {
+    "id": "vue-cookie-accept-decline",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"cookie cookie__bar cookie__bar--bottom-left\" id=\"myPanel1\"><div class=\"cookie__bar__wrap\"><div class=\"cookie__bar__content\">Provider controls</div><div class=\"cookie__bar__buttons\"><button class=\"cookie__bar__buttons__button cookie__bar__buttons__button--decline\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Opt Out</button><button class=\"cookie__bar__buttons__button cookie__bar__buttons__button--accept\" onclick=\"events.push('accept')\">Got It!</button></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "vue-cookie-accept-decline-35",
+    "rejectSelectors": [
+      ".cookie__bar__buttons__button--decline",
+      ".cookie__floating__buttons__button--decline"
+    ]
+  },
+  {
+    "id": "vue-cookie-accept-decline",
+    "expected": "reject",
+    "html": "<style>section{position:fixed;inset:20px;padding:24px;background:white;border:1px solid}button,a,input{padding:12px;margin:6px;display:inline-block}</style><section><div class=\"cookie cookie__floating cookie__floating--bottom-right\" id=\"myPanel2\"><div class=\"cookie__floating__wrap\"><div class=\"cookie__floating__content\">Provider controls</div><div class=\"cookie__floating__buttons\"><button class=\"cookie__floating__buttons__button cookie__floating__buttons__button--decline\" onclick=\"events.push('reject');this.closest('section').hidden=true\">Opt Out</button><button class=\"cookie__floating__buttons__button cookie__floating__buttons__button--accept\" onclick=\"events.push('accept')\">Got It!</button></div></div></div></section><script>window.events=window.events||[];</script>",
+    "caseId": "vue-cookie-accept-decline-36",
+    "rejectSelectors": [
+      ".cookie__bar__buttons__button--decline",
+      ".cookie__floating__buttons__button--decline"
+    ]
   }
 ]

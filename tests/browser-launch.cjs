@@ -3,10 +3,13 @@
 const { chromium } = require("playwright");
 
 async function launchExtensionContext(extensionPath) {
+  // Optional: point at an existing Chromium or Chrome for Testing binary when the
+  // Playwright download is unavailable. Branded Chrome ignores --load-extension.
+  const executablePath = process.env.CHROME_EXECUTABLE_PATH;
   try {
     // CI uses Playwright's bundled Chromium, including its extension launch flags.
     return await chromium.launchPersistentContext("", {
-      channel: "chromium",
+      ...(executablePath ? { executablePath } : { channel: "chromium" }),
       headless: true,
       args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`]
     });

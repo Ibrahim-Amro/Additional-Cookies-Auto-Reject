@@ -69,9 +69,9 @@ function createZip(entries) {
 }
 
 function buildPackage(root = path.resolve(__dirname, "..")) {
-  const { manifest, runtimeFiles } = checkRepository(root);
-  const filenames = [...runtimeFiles];
-  for (const filename of ["README.md", "docs/RESEARCH.md", "docs/EXPANDED-COVERAGE.md"]) {
+  const { manifest, runtimeFiles, runtimeAssets } = checkRepository(root);
+  const filenames = [...runtimeFiles, ...runtimeAssets];
+  for (const filename of ["README.md", "docs/RESEARCH.md", "docs/EXPANDED-COVERAGE.md", "docs/COVERAGE-2.2.md"]) {
     const absolutePath = path.join(root, filename);
     if (fs.existsSync(absolutePath) && fs.lstatSync(absolutePath).isFile()) filenames.push(filename);
   }

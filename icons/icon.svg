@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fb57f"/>
+      <stop offset="1" stop-color="#0a6b4c"/>
+    </linearGradient>
+    <mask id="bite">
+      <rect width="128" height="128" fill="#fff"/>
+      <circle cx="89" cy="25" r="16" fill="#000"/>
+      <circle cx="103" cy="45" r="9" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g mask="url(#bite)">
+    <circle cx="58" cy="60" r="41" fill="#f7c873"/>
+    <circle cx="58" cy="60" r="38.5" fill="none" stroke="#e0a548" stroke-width="5"/>
+  </g>
+  <g fill="#6f4219">
+    <circle cx="41" cy="45" r="6.5"/>
+    <circle cx="64" cy="40" r="4.5"/>
+    <circle cx="36" cy="70" r="5"/>
+    <circle cx="58" cy="64" r="6.5"/>
+    <circle cx="48" cy="88" r="4.5"/>
+    <circle cx="78" cy="58" r="4"/>
+  </g>
+  <circle cx="94" cy="94" r="26" fill="#0a6b4c"/>
+  <circle cx="94" cy="94" r="22" fill="#ffffff"/>
+  <path d="M85 85 L103 103 M103 85 L85 103" stroke="#0a6b4c" stroke-width="7.5" stroke-linecap="round"/>
+</svg>

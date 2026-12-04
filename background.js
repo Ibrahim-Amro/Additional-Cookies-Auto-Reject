@@ -38,7 +38,7 @@ async function setBadge(tabId, count) {
   // The tab may have closed while a storage operation was pending.
   try {
     await chrome.action.setBadgeText({ tabId, text: count ? String(count) : "" });
-    if (count) await chrome.action.setBadgeBackgroundColor({ tabId, color: "#276749" });
+    if (count) await chrome.action.setBadgeBackgroundColor({ tabId, color: "#0a7d58" });
   } catch {
     // Closing a tab does not invalidate aggregate statistics.
   }

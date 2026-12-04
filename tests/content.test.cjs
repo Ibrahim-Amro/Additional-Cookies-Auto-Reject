@@ -450,3 +450,88 @@ test('unrelated sliding popups are not Drupal cookie consent', async () => {
   await quiet();
   assert.deepEqual(await getEvents(), []);
 });
+
+// Version 2.2.0 adapters and recognition boundaries.
+
+test('cookie-named links elsewhere on the page do not stop banner handling', async () => {
+  // Regression: an <a> element's string .host (the URL host) was cached as a weak-map key and aborted every sweep.
+  await load('<footer><a class="cookie-settings" href="#">Cookie settings</a> <a id="cookie-banner-link" href="/cookies">Cookies</a></footer>' + banner(rejectButton()));
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('Google Privacy & messaging two-button messages are left for the user', async () => {
+  await load('<div class="fc-consent-root"><div class="fc-dialog-container"><div class="fc-dialog fc-choice-dialog" role="dialog"><p>We use cookies and ask for your consent to use your personal data.</p><div class="fc-footer-buttons"><button class="fc-button fc-cta-consent fc-primary-button" onclick="events.push(\'accept\')">Consent</button><button class="fc-button fc-cta-manage-options fc-secondary-button" onclick="events.push(\'manage\')">Manage options</button></div></div></div></div>');
+  await quiet();
+  assert.deepEqual(await getEvents(), []);
+  assert.equal(await page.locator('.fc-dialog').isVisible(), true);
+});
+
+test('Usercentrics v3 floating privacy button is never treated as a consent prompt', async () => {
+  await load('<div id="uc-main-dialog" class="privacyButton desktop" style="position:fixed;bottom:0"><button id="uc-privacy-button" aria-label="Privacy settings" onclick="events.push(\'wrong\')"><svg width="32" height="32"><circle cx="16" cy="16" r="12"></circle></svg></button></div>');
+  await quiet();
+  assert.deepEqual(await getEvents(), []);
+});
+
+test('Usercentrics v3 refusal is found inside a closed shadow root', async () => {
+  await load('<div id="usercentrics-cmp-ui"></div>');
+  await page.evaluate(() => {
+    document.querySelector('#usercentrics-cmp-ui').attachShadow({ mode: 'closed' }).innerHTML =
+      '<div id="uc-main-dialog" class="first" role="dialog"><button id="accept" onclick="window.events.push(\'accept\')">Accept all</button><button id="deny" onclick="window.events.push(\'reject\');this.parentElement.hidden=true">Vendor refusal action</button></div>';
+  });
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('NHS refusal uses its label even though the button ID ends in "accept"', async () => {
+  await load('<div id="cookiebanner" class="nhsuk-cookie-banner"><p>We use some cookies to make this website work.</p><button id="analytics" onclick="events.push(\'accept\')">Accept analytics cookies</button><button id="refuse" onclick="events.push(\'reject\');this.parentElement.hidden=true">Reject analytics cookies</button></div>');
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('GOV.UK banners in Welsh use the documented reject value', async () => {
+  await load('<div class="govuk-cookie-banner" role="region" aria-label="Cwcis ar GOV.UK"><p>Rydym yn defnyddio cwcis.</p><button value="accept" name="cookies" onclick="events.push(\'accept\')">Derbyn cwcis ychwanegol</button><button value="reject" name="cookies" onclick="events.push(\'reject\');this.closest(\'div\').hidden=true">Gwrthod cwcis ychwanegol</button></div>');
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('labelled cookie regions without fixed positioning are recognised', async () => {
+  await load('<div role="region" aria-label="Cookies on Example Council" style="position:relative"><p>We use some essential cookies to make this service work.</p><button onclick="events.push(\'accept\')">Accept additional cookies</button><button onclick="events.push(\'reject\');this.parentElement.hidden=true">Reject additional cookies</button></div>');
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('TCF-style Disagree buttons are explicit refusals; More options is not clicked first', async () => {
+  await load('<div id="qc-cmp2-container"><div role="dialog" aria-label="Privacy"><p>We and our partners store and/or access information on a device, such as cookies, and process personal data with your consent.</p><button mode="secondary" onclick="events.push(\'manage\')">MORE OPTIONS</button><button mode="secondary" onclick="events.push(\'reject\');this.parentElement.hidden=true">DISAGREE</button><button mode="primary" onclick="events.push(\'accept\')">AGREE</button></div></div>');
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('a dessert promotion named cookie-bar is not a consent banner', async () => {
+  await load('<div class="cookie-bar-promo" style="position:fixed;bottom:0"><p>Fresh cookie bars today. Try some cookies?</p><button onclick="events.push(\'wrong\')">No thanks</button></div>');
+  await quiet();
+  assert.deepEqual(await getEvents(), []);
+});
+
+test('Shopify preferences decline is preferred over saving toggles', async () => {
+  await load('<div id="shopify-pc__prefs__dialog" role="dialog"><p>Cookie preferences</p><label><input type="checkbox" checked onchange="events.push(\'toggle\')">Marketing</label><button id="shopify-pc__prefs__header-save" onclick="events.push(\'save\')">Save my choices</button><button id="shopify-pc__prefs__header-decline" onclick="events.push(\'reject\');this.parentElement.hidden=true">Vendor refusal action</button></div>');
+  await rejected();
+  assert.deepEqual(await getEvents(), ['reject']);
+});
+
+test('popup lists paused sites and resumes one without reopening', async () => {
+  await worker.evaluate(async () => chrome.storage.sync.set({ enabled: true, disabledSites: ['paused.example', 'other.example'] }));
+  const extensionId = new URL(worker.url()).host;
+  await page.goto(`chrome-extension://${extensionId}/popup.html`);
+  await page.waitForFunction(() => document.querySelectorAll('#pausedList li').length === 2);
+  assert.deepEqual(await page.locator('#pausedList .paused-host').allTextContents(), ['other.example', 'paused.example']);
+  assert.equal(await page.locator('#pausedCount').textContent(), '2');
+  await page.locator('#pausedSection summary').click();
+  await page.getByRole('button', { name: 'Resume on paused.example' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('#pausedList li').length === 1);
+  assert.deepEqual(await worker.evaluate(async () => (await chrome.storage.sync.get('disabledSites')).disabledSites), ['other.example']);
+  await page.locator('label.switch:has(#enabled)').click();
+  await page.waitForFunction(() => document.querySelector('#status').textContent === 'Paused everywhere');
+  assert.equal(await worker.evaluate(async () => (await chrome.storage.sync.get('enabled')).enabled), false);
+  assert.equal(await page.locator('#hero').getAttribute('data-state'), 'paused-all');
+});
