@@ -1,65 +1,168 @@
+![Auto Reject Cookies banner](assets/readme/banner.png)
+
 # Auto Reject Cookies
 
-A Manifest V3 extension for Chrome and compatible Chromium browsers that **tries to reject optional cookie consent** on your behalf. Version 2 expands provider detection, languages, preference workflows, frames, and shadow DOM while removing unsafe accept and cosmetic-hide fallbacks.
+![Language: JavaScript](https://img.shields.io/badge/Language-JavaScript-8A3B12?style=flat-square) ![Platform: Chrome 119+](https://img.shields.io/badge/Platform-Chrome_119+-8A3B12?style=flat-square) ![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-8A3B12?style=flat-square) ![Status: Active](https://img.shields.io/badge/Status-Active-8A3B12?style=flat-square)
+
+A browser extension that declines optional cookies automatically. It recognises common consent banners, selects the genuine "reject" option and leaves the banner untouched whenever the correct choice is uncertain.
+
+[Full reference](docs/REFERENCE.md) · [Provider research](docs/RESEARCH.md) · [Coverage notes](docs/EXPANDED-COVERAGE.md)
+
+## Overview
+
+Many websites make accepting cookies easier than refusing them. This extension makes the privacy-friendly choice without requiring a decision on every site.
+
+Its guiding principle is caution. The extension never clicks "Accept", never treats a close button as a refusal and never hides a banner to create the impression that it was rejected. If no clear refusal is available, the decision remains with the user.
+
+## Features
+
+- **34 provider adapters** for consent platforms including OneTrust, Cookiebot, Didomi, Usercentrics and Sourcepoint.
+- **More than 30 languages** for custom banners, matched by exact phrase.
+- **Preference handling:** when no direct refusal exists, the extension opens the settings, turns off recognised optional categories and saves the result.
+- **Broad page support,** including embedded frames, shadow DOM and banners that appear late.
+- **User control** through a global switch and a switch for each site.
+- **Private by design:** all rules are included in the extension. No browsing history or page content is stored or transmitted.
+
+## Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Test page with a cookie banner](assets/readme/before.png) | ![The same page after the extension rejected the banner](assets/readme/after.png) |
+
+The extension window, with controls and statistics:
+
+<img src="assets/readme/popup.png" alt="Extension window with two switches and two attempt counters" width="300">
+
+*The page shown is a local test page with the extension installed.*
 
 ## How it works
 
-1. Detect a visible consent manager using locally bundled provider rules.
-2. Prefer an explicit **reject all / necessary only** action. Button order, generic “secondary” styling, close icons, and “OK” are never treated as rejection.
-3. For custom banners, match exact refusal phrases in a qualified cookie/consent container. Phrases cover over 30 languages; this is a phrase dictionary, not a claim of complete coverage in each language.
-4. When needed, open preferences, turn recognized optional categories off, then save only after the readable controls are off. Necessary controls remain unchanged. Unknown, contradictory, inverted, indeterminate, or radio-based controls prevent automatic saving.
-5. Observe late banners, visibility/label changes, and page updates. Inspect open and closed shadow roots when the browser exposes them, and run independently inside eligible frames. Work is throttled, shadow discovery runs in chunks, and hidden tabs pause scanning.
+```mermaid
+flowchart TD
+    A[Page loads or changes] --> B{Enabled on this site?}
+    B -->|No| Z[Do nothing]
+    B -->|Yes| C{Visible consent banner?}
+    C -->|No| A
+    C -->|Yes| D{Clear reject button?}
+    D -->|Yes| E[Click reject]
+    D -->|No| F{Settings button?}
+    F -->|No| Y[Leave the banner for the user]
+    F -->|Yes| G[Open the settings]
+    G --> H{Every option understood?}
+    H -->|No| Y
+    H -->|Yes| I[Turn off optional categories]
+    I --> J[Save]
+    E --> K[Count one attempt]
+    J --> K
+```
 
-Provider rules and the primary documentation behind them are listed in [docs/RESEARCH.md](docs/RESEARCH.md). A matching provider family does not guarantee every custom configuration works. All extension code and rules are bundled locally; there are no remote rule updates, external services, or runtime dependencies.
+## Code walkthrough
 
-Version **2.1.0** expands the rules from 19 to **34 provider adapters**, including Sourcepoint, CookieScript, Termly, TrustArc, Cookie Information, Securiti, Axeptio TCF, Orejime, Drupal EU Cookie Compliance, Civic Cookie Control and several open-source libraries. It also recognizes accessible dialog names, associated control labels, Microsoft WCP-style alerts, and visible consent interfaces inside zero-size wrappers. [Expansion sources and validation](docs/EXPANDED-COVERAGE.md) explain the supported interfaces and limits; adapter counts are not website success-rate measurements.
+```mermaid
+flowchart LR
+    R[consent-rules.js<br/>providers and phrases] --> C[content.js<br/>runs in every page]
+    C -->|is this site enabled?| B[background.js]
+    C -->|rejection attempt| B
+    B <--> S[(Browser storage)]
+    P[popup.js] <--> S
+    S -->|settings changed| C
+```
 
-## Install or upgrade
+| File | Responsibility |
+| --- | --- |
+| `consent-rules.js` | Provider selectors and the multilingual phrase list |
+| `content.js` | Finds banners and performs the safest available action |
+| `background.js` | Supplies settings, counts attempts and updates the badge |
+| `popup.html`, `popup.js` | Provide the switches and statistics |
+| `manifest.json` | Declares permissions and where the scripts run |
+| `scripts/`, `tests/` | Validation, packaging and automated tests |
 
-Requires **Chrome 119+** or a compatible Chromium browser. Firefox and Safari are not currently supported or tested.
+**Each provider is described as data.** Supporting another platform means adding a rule, not changing the engine:
 
-1. Download this repository, or extract the generated extension ZIP into a permanent folder.
-2. Open `chrome://extensions` (or your browser's extension management page).
-3. Enable **Developer mode**.
-4. Select **Load unpacked** and choose the folder containing `manifest.json`.
-5. To upgrade an existing unpacked installation, replace its files and click **Reload** on its extension card. Reload websites that were already open to start the new scripts.
+```javascript
+{
+  id: 'cookiebot',
+  roots:  ['#CybotCookiebotDialog'],
+  reject: ['#CybotCookiebotDialogBodyButtonDecline', /* ... */],
+  manage: ['#CybotCookiebotDialogBodyEdgeMoreDetailsLink'],
+  save:   ['#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection']
+}
+```
 
-No Node.js, build step, account, or server is needed to use the extension. ZIP files must be extracted before loading them.
+**Contradictory labels are ignored.** A button can have visible text, an accessibility label and a tooltip. The extension classifies all of them and acts only when they agree:
 
-## Controls and statistics
+```javascript
+const kinds = new Set(names(el).map(rules.classifyLabel).filter(Boolean));
+const result = kinds.size === 1 ? [...kinds][0] : null;
+```
 
-The popup has global and per-site switches. Changes apply to existing pages and their consent frames without a reload. A site exemption applies to the exact top-level hostname, including when the consent UI is hosted in a third-party frame; other subdomains keep their own setting.
+**Context matters.** The word "cookie" alone is not sufficient. A container must also resemble a consent banner and use consent-related language, so a bakery's promotional window is not mistaken for one.
 
-The badge and popup count **rejection attempts**, not verified cookie removals or tracking prevention. Preference navigation and individual toggle changes are not counted; a rejection or save action counts once per recognized workflow. The engine may retry an unresponsive rejection control up to three times. Page counts reset on navigation and survive service-worker restarts. All-time counts stay on this device. Historical v1 counts are shown separately because that version sometimes counted hidden banners.
+**Performance is controlled.** A `MutationObserver` reports page changes, scans are at least 250 milliseconds apart, and scanning pauses in hidden tabs.
 
-## Limits
+**Counts are protected from conflicts.** Several frames can report at the same moment. `background.js` places updates in a queue so that none are lost.
 
-No extension can reliably reject every banner on every website. Sites change their markup, require trusted user interactions, present ambiguous choices, or offer no free refusal option. This extension leaves unresolved banners available for you to handle; it does not hide them and claim they were rejected.
+## Getting started
 
-This extension **does not delete existing cookies or block network requests**. It preserves necessary/session cookies and consent-memory cookies. A site may ignore rejection, track before a banner appears, or use other tracking methods. Refusing consent cannot prove that tracking stopped. It does not bypass paywalls or consent walls. Restricted browser pages, extension stores, frames the browser forbids accessing, and unavailable shadow roots remain outside coverage.
+### Requirements
 
-## Privacy and permissions
+- Chrome 119 or later, or a compatible Chromium browser
+- Node.js 22 or later, for development only
 
-- `storage`: settings, aggregate attempt counts, and temporary per-tab counts. Browser sync can sync the enabled setting and hostname exemptions.
-- `tabs`: determine the top-level hostname for frame exemptions, show the current site, reset page counts, and distribute setting changes.
-- HTTP(S) host access: inspect and operate consent controls on sites you visit, including eligible embedded frames.
+### Installation
 
-No browsing history, page text, rejection method, or page URL is stored or sent to a server. Hostname exemptions are stored because you explicitly select them. The extension does not request cookie, request-interception, or remote-code permissions.
+1. Download or clone the repository into a permanent folder.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Select **Load unpacked** and choose the folder that contains `manifest.json`.
+4. Reload any websites that were already open.
 
-## Development and verification
+### Permissions
 
-Use Node.js 22 or newer:
+| Permission | Purpose |
+| --- | --- |
+| `storage` | Save settings and attempt counts |
+| `tabs` | Identify the current site and update the badge |
+| Access to websites | Find and operate consent controls |
 
-```sh
+## Testing
+
+```bash
 npm ci
 npx playwright install chromium
 npm run check
 npm test
-npm run package
 ```
 
-On Linux CI, install the browser dependencies with `npx playwright install --with-deps chromium`. `npm run test:unit` runs the non-browser tests. Browser tests load the real unpacked extension in an isolated Chromium profile and use local fixtures, including third-party frames and closed shadow roots. They do not establish a measured success rate across the live web.
+The suite contains 122 tests. Most load the real extension in an isolated browser and use local pages that include decoy buttons, hidden controls, embedded frames and several languages. `npm run package` creates a ZIP file for distribution, and GitHub Actions runs the same checks on every push.
 
-The ZIP is written to `dist/auto-reject-cookies-2.1.0.zip`. Packaging uses an explicit allowlist, so tests, development dependencies, and local files are excluded. GitHub Actions runs validation, tests, and packaging and makes the ZIP available as a workflow artifact.
+## Limitations
 
-To contribute a missed banner, include the public URL, browser version, consent language, and which controls are offered. Redact personal information. Add a regression fixture with any new rule, verify its actual reject semantics against provider documentation or source, and retain the guards against accidental acceptance.
+- **No extension can handle every banner.** Websites change, and some offer no free way to refuse.
+- **An attempt is not proof.** The counter records actions taken. It cannot confirm that a website stopped tracking.
+- **Existing cookies are not deleted** and network requests are not blocked.
+- **Firefox and Safari are not supported.**
+
+The [full reference](docs/REFERENCE.md) explains these boundaries in detail.
+
+## Credits and licence
+
+Created by Ibrahim Amro. Provider names belong to their respective owners and are used for identification only. This repository does not currently include an open-source licence.
+
+## More projects
+
+| Project | Summary | Technology |
+| --- | --- | --- |
+| [ArduLab 3D](https://ia582.brighton.domains/ardulab/) (live site) | Virtual Arduino laboratory that runs in the browser | JavaScript, three.js |
+| [Observatory](https://github.com/Ibrahim-Amro/Observatory-Browser-Privacy-Lab) | Interactive lesson on what websites can observe | JavaScript, PHP |
+| [Pre-Shipment](https://github.com/Ibrahim-Amro/pre-shipment-prototype) | Workspace for user acceptance testing | JavaScript, Node.js |
+| [Auto Reject Cookies](https://github.com/Ibrahim-Amro/Additional-Cookies-Auto-Reject) | Browser extension that declines optional cookies | JavaScript |
+| [Contactless ATM Simulator](https://github.com/Ibrahim-Amro/Contactless_ATM_Simulator_Group_project) | Desktop ATM with NFC card sign-in | Java, JavaFX, MySQL |
+| [NFC Card Reader](https://github.com/Ibrahim-Amro/APK_NFC_Reader) | Android companion app for the ATM | Java, Android |
+| [AI Gmail](https://github.com/Ibrahim-Amro/AI-Integrated-in-Gmail-Pfizer-Hackathon-2026) | Inbox triage and follow-up dashboard | Python, Streamlit |
+| [Driving Test Slot Checker](https://github.com/Ibrahim-Amro/UK-Driving-Test-Finder) | Archived study in browser automation | JavaScript |
+| [Employee Time Tracker](https://github.com/Ibrahim-Amro/Hours-counting-Sample) | Clock-in application with printed receipts | Python, Tkinter |
+| [Store Inventory](https://github.com/Ibrahim-Amro/Store-Inventory) | Stock management application | Java, JavaFX, MySQL |
+
+---
+
+**Ibrahim Amro** · BSc (Hons) Computer Science with Artificial Intelligence, University of Brighton · [GitHub](https://github.com/Ibrahim-Amro) · [LinkedIn](https://www.linkedin.com/in/ibrahimamro/)
